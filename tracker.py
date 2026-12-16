@@ -1,4 +1,6 @@
-from datetime import datetime, date, time
+import json
+import os
+from datetime import datetime, date
 
 class Expense:
     def __init__(self, id, amount, category, note, date):
@@ -14,18 +16,23 @@ class Expense:
             "amount": self.amount,
             "category": self.category,
             "note": self.note,
-            "date": self.date
+            "date": self.date.isoformat()
         }
 
 
 class ExpenseTracker:
     def __init__(self):
+        self.filename = "expenses.json"
         self.expenses = []
         self.next_id = 1
+        self._load()
 
     def add(self):
         try:
-            amount = int(input("Enter amount: "))
+            amount = float(input("Enter amount: "))
+            if amount <= 0:
+                print("Amount must be greater than 0.")
+                return
         except ValueError:
             print("This is not a number.")
             return
@@ -34,17 +41,18 @@ class ExpenseTracker:
         date_str = input("Enter date (DD-MM-YYYY): ")
         try:
             if date_str == "":
-                date = date.today()
+                expense_date = date.today()
             else:
-                date = datetime.strptime(date_str, "%d-%m-%Y").date()
+                expense_date = datetime.strptime(date_str, "%d-%m-%Y").date()
         except ValueError:
             print("Use the format DD-MM-YYYY")
             return
 
-        details = Expense(self.next_id, amount, category, note, date)
+        details = Expense(self.next_id, amount, category, note, expense_date)
 
         self.expenses.append(details.to_dict())
         self.next_id += 1
+        self._save()
 
     def list(self):
         if not self.expenses:
@@ -64,17 +72,40 @@ class ExpenseTracker:
             if item["id"] == id_to_delete:
                 self.expenses.remove(item)
                 print("Item removed.")
+                self._save()
                 return
         print("ID not found.")
+        
 
     def exit(self):
+        self._save()
         print("Exited.")
+
+    def _save(self):
+        with open(self.filename, "w") as file:
+            json.dump(self.expenses, file, indent=2)
+
+    def _load(self):
+        try:
+            with open(self.filename, "r") as file:
+                self.expenses = json.load(file)
+        except FileNotFoundError:
+            self.expenses = []
+        except json.JSONDecodeError:
+            os.replace(self.filename, self.filename+".bak")
+            print("Data file is damaged. Saved a copy as expenses.json.bak. Starting empty.")
+            self.expenses = []
+
+        if self.expenses:
+            self.next_id = max(item["id"] for item in self.expenses) + 1
+        else:
+            self.next_id = 1
 
 def main():
     tracker = ExpenseTracker()
 
     while True:
-        operation = input("1. Add\n2. List\n3. Delete\n4. Exit")
+        operation = input("1. Add\n2. List\n3. Delete\n4. Exit\n")
         match operation:
             case "1":
                 tracker.add()
