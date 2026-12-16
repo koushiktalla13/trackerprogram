@@ -2,6 +2,21 @@ import json
 import os
 from datetime import datetime, date
 
+class ExpenseError(Exception):
+    """Base error for all the errors in the program."""
+
+class InvalidAmountError(ExpenseError):
+    pass
+
+class InvalidDateError(ExpenseError):
+    pass
+
+class InvalidCategoryError(ExpenseError):
+    pass
+
+class InvalidIDError(ExpenseError):
+    pass
+
 class Expense:
     def __init__(self, id, amount, category, note, date):
         self.id = id
@@ -27,32 +42,32 @@ class ExpenseTracker:
         self.next_id = 1
         self._load()
 
-    def add(self):
+    def add(self, amount_text, category, note, date_text):
         try:
-            amount = float(input("Enter amount: "))
-            if amount <= 0:
-                print("Amount must be greater than 0.")
-                return
+            amount = float(amount_text)
         except ValueError:
-            print("This is not a number.")
-            return
-        category = input("Enter category: ")
-        note = input("Enter note: ")
-        date_str = input("Enter date (DD-MM-YYYY): ")
+            raise InvalidAmountError("Amount must be a number.")
+        if (amount <= 0):
+            raise InvalidAmountError("Amount must be greater than 0.")
+
+        category = category.strip()
+        if not category:
+            raise InvalidCategoryError("Category cannot be empty.")
+        
         try:
-            if date_str == "":
+            if date_text == "":
                 expense_date = date.today()
             else:
-                expense_date = datetime.strptime(date_str, "%d-%m-%Y").date()
+                expense_date = datetime.strptime(date_text, "%d-%m-%Y").date()
         except ValueError:
-            print("Use the format DD-MM-YYYY")
-            return
+            raise InvalidDateError("Enter date in the format DD-MM-YYYY")
 
         details = Expense(self.next_id, amount, category, note, expense_date)
 
         self.expenses.append(details.to_dict())
         self.next_id += 1
         self._save()
+        return details
 
     def list(self):
         if not self.expenses:
@@ -61,20 +76,14 @@ class ExpenseTracker:
         for item in self.expenses:
             print(f"ID: {item['id']} | ₹{item['amount']} | {item['category']} | {item['note']} ({item['date']})")
 
-    def delete(self):
-        try:
-            id_to_delete = int(input("Enter ID of expense you desire to be deleted: "))
-        except ValueError:
-            print("ID must be a number.")
-            return
-        
+    def delete(self, id_to_delete):
         for item in self.expenses:
             if item["id"] == id_to_delete:
                 self.expenses.remove(item)
                 print("Item removed.")
                 self._save()
                 return
-        print("ID not found.")
+        raise InvalidIDError("ID not found.")
         
 
     def exit(self):
@@ -108,11 +117,28 @@ def main():
         operation = input("1. Add\n2. List\n3. Delete\n4. Exit\n")
         match operation:
             case "1":
-                tracker.add()
+                amount = input("Enter amount: ")
+                category = input("Enter category: ")
+                note = input("Enter note: ")
+                date_text = input("Enter date(DD-MM-YYYY): ")
+                try:
+                    expense = tracker.add(amount,category,note,date_text)
+                    print("Saved.")
+                except ExpenseError as error:
+                    print(error)
+
             case "2":
                 tracker.list()
+
             case "3":
-                tracker.delete()
+                try:
+                    expense_id = int(input("Enter ID to delete: "))
+                    tracker.delete(expense_id)
+                except ValueError:
+                    print("Please enter a valid ID.")
+                except ExpenseError as error:
+                    print(error)
+
             case "4":
                 tracker.exit()
                 break
