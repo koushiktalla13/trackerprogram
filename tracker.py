@@ -17,6 +17,31 @@ class InvalidCategoryError(ExpenseError):
 class InvalidIDError(ExpenseError):
     pass
 
+def parse_amount(text):
+    try:
+        amount = float(text)
+    except ValueError:
+        raise InvalidAmountError("Amount must be a number.")
+    if amount <= 0:
+        raise InvalidAmountError("Amount must be greater than 0.")
+    return amount
+
+
+def parse_category(text):
+    category = text.strip()
+    if not category:
+        raise InvalidCategoryError("Category cannot be empty.")
+    return category
+
+
+def parse_date(text):
+    if text == "":
+        return date.today()
+    try:
+        return datetime.strptime(text, "%d-%m-%Y").date()
+    except ValueError:
+        raise InvalidDateError("Enter date in the format DD-MM-YYYY")
+
 class Expense:
     def __init__(self, id, amount, category, note, date):
         self.id = id
@@ -42,26 +67,7 @@ class ExpenseTracker:
         self.next_id = 1
         self._load()
 
-    def add(self, amount_text, category, note, date_text):
-        try:
-            amount = float(amount_text)
-        except ValueError:
-            raise InvalidAmountError("Amount must be a number.")
-        if (amount <= 0):
-            raise InvalidAmountError("Amount must be greater than 0.")
-
-        category = category.strip()
-        if not category:
-            raise InvalidCategoryError("Category cannot be empty.")
-        
-        try:
-            if date_text == "":
-                expense_date = date.today()
-            else:
-                expense_date = datetime.strptime(date_text, "%d-%m-%Y").date()
-        except ValueError:
-            raise InvalidDateError("Enter date in the format DD-MM-YYYY")
-
+    def add(self, amount, category, note, expense_date):
         details = Expense(self.next_id, amount, category, note, expense_date)
 
         self.expenses.append(details.to_dict())
@@ -117,15 +123,31 @@ def main():
         operation = input("1. Add\n2. List\n3. Delete\n4. Exit\n")
         match operation:
             case "1":
-                amount = input("Enter amount: ")
-                category = input("Enter category: ")
+                while True:
+                    try:
+                        amount = parse_amount(input("Enter amount: "))
+                        break
+                    except InvalidAmountError as error:
+                        print(error)
+
+                while True:
+                    try:
+                        category = parse_category(input("Enter category: "))
+                        break
+                    except InvalidCategoryError as error:
+                        print(error)
+
                 note = input("Enter note: ")
-                date_text = input("Enter date(DD-MM-YYYY): ")
-                try:
-                    expense = tracker.add(amount,category,note,date_text)
-                    print("Saved.")
-                except ExpenseError as error:
-                    print(error)
+
+                while True:
+                    try:
+                        expense_date = parse_date(input("Enter date (DD-MM-YYYY, blank = today): "))
+                        break
+                    except InvalidDateError as error:
+                        print(error)
+
+                tracker.add(amount, category, note, expense_date)
+                print("Saved.")
 
             case "2":
                 tracker.list()
@@ -142,6 +164,7 @@ def main():
             case "4":
                 tracker.exit()
                 break
+            
             case _:
                 print("Invalid choice. Please choose a number from 1 to 4.")
 
