@@ -1,4 +1,5 @@
 from datetime import datetime,date
+import math
 
 from expense_tracker.exceptions import (
     ExpenseError, InvalidAmountError, InvalidCategoryError, InvalidDateError, InvalidIDError
@@ -8,6 +9,8 @@ def parse_amount(text):
     try:
         amount = float(text)
     except ValueError:
+        raise InvalidAmountError("Amount must be a number.")
+    if not math.isfinite(amount):
         raise InvalidAmountError("Amount must be a number.")
     if amount <= 0:
         raise InvalidAmountError("Amount must be greater than 0.")
