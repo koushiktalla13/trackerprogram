@@ -19,11 +19,11 @@ A simple command-line program for recording and reviewing your expenses. Data is
 ## Getting started
 
 1. Clone or download this repository.
-2. Open a terminal in the project folder.
+2. Open a terminal in the project folder (the one that contains `expense_tracker/`).
 3. Run:
 
 ```
-python cli.py
+python -m expense_tracker.cli
 ```
 
 ## Usage
@@ -72,15 +72,16 @@ Saves and quits.
 
 ```
 trackerprogram/
-├── cli.py          # Menu loop and user interaction
-├── service.py      # ExpenseTracker: add, list, delete, load and save
-├── models.py       # Expense class
-├── parsers.py      # Validation of amount, category and date input
-├── exceptions.py   # Custom error types
-├── expenses.json   # Saved data (created automatically)
+├── expense_tracker/
+│   ├── __init__.py
+│   ├── cli.py          # Menu loop and user interaction
+│   ├── service.py      # ExpenseTracker: add, list, delete, load and save
+│   ├── models.py       # Expense class
+│   ├── parsers.py      # Validation of amount, category and date input
+│   └── exceptions.py   # Custom error types
+├── expenses.json       # Saved data (created automatically)
 └── README.md
 ```
-
 ## Data storage
 
 Expenses are stored in `expenses.json` in the folder you run the program from. IDs are assigned automatically and are never reused while the highest ID still exists.

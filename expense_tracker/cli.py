@@ -1,11 +1,11 @@
-from exceptions import (
+from expense_tracker.exceptions import (
     ExpenseError, InvalidAmountError, InvalidCategoryError, InvalidDateError, InvalidIDError
 )
 
-from models import Expense
-from service import ExpenseTracker
+from expense_tracker.models import Expense
+from expense_tracker.service import ExpenseTracker
 
-from parsers import (
+from expense_tracker.parsers import (
     parse_amount, parse_category, parse_date
 )
 

@@ -1,6 +1,6 @@
 from datetime import datetime,date
 
-from exceptions import (
+from expense_tracker.exceptions import (
     ExpenseError, InvalidAmountError, InvalidCategoryError, InvalidDateError, InvalidIDError
 )
 

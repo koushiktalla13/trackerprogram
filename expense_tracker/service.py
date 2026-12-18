@@ -2,8 +2,8 @@ import json
 import os
 from datetime import datetime, date
 
-from models import Expense
-from exceptions import (
+from expense_tracker.models import Expense
+from expense_tracker.exceptions import (
     ExpenseError, InvalidAmountError, InvalidCategoryError, InvalidDateError, InvalidIDError
 )
 
