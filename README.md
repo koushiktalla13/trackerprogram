@@ -68,6 +68,14 @@ Enter the ID shown in the list. An unknown or non-numeric ID shows an error and 
 
 Saves and quits.
 
+## Running tests
+
+```
+python -m pip install pytest
+python -m pytest
+
+```
+
 ## Project structure
 
 ```
