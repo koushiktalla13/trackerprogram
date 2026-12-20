@@ -8,8 +8,8 @@ from expense_tracker.exceptions import (
 )
 
 class ExpenseTracker:
-    def __init__(self):
-        self.filename = "expenses.json"
+    def __init__(self, filename="expenses.json"):
+        self.filename = filename
         self.expenses = []
         self.next_id = 1
         self._load()
