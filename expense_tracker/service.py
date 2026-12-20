@@ -11,14 +11,13 @@ class ExpenseTracker:
     def __init__(self, filename="expenses.json"):
         self.filename = filename
         self.expenses = []
-        self.next_id = 1
         self._load()
 
     def add(self, amount, category, note, expense_date):
-        details = Expense(self.next_id, amount, category, note, expense_date)
+        details = Expense(self._next_id(), amount, category, note, expense_date)
 
         self.expenses.append(details.to_dict())
-        self.next_id += 1
+        self._next_id()
         self._save()
         return details
 
@@ -37,7 +36,7 @@ class ExpenseTracker:
                 self._save()
                 return
         raise InvalidIDError("ID not found.")
-        
+
 
     def exit(self):
         self._save()
@@ -58,7 +57,6 @@ class ExpenseTracker:
             print("Data file is damaged. Saved a copy as expenses.json.bak. Starting empty.")
             self.expenses = []
 
-        if self.expenses:
-            self.next_id = max(item["id"] for item in self.expenses) + 1
-        else:
-            self.next_id = 1
+
+    def _next_id(self):
+        return max((item["id"] for item in self.expenses), default=0) + 1
